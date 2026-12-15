@@ -41,21 +41,23 @@ Print Invoice opens the browser's print dialog, where you can print or save as P
 
 ## Agents
 
-TaskLancer exposes its project operations to AI agents running in the browser. Agent changes go
-through the same browser storage as the UI and appear immediately, with a toast naming the change.
+TaskLancer offers its project operations to AI agents in the browser as
+[WebMCP](https://webmachinelearning.github.io/webmcp/) tools, using Nuxt's experimental
+`webmcp` support. Agent changes go through the same browser storage as the UI and appear
+immediately, with a toast naming the change.
 
-Tools: `list_projects`, `create_project`, `add_time`, `remove_time`, `start_timer` and
-`stop_timer`. Projects are addressed by name (case-insensitive) or id, and durations accept
-`4h`, `1.5h`, `1h 30m`, `90m`, `45s` or `2:30`. A failed call returns `{ error }` explaining why.
+- `list_projects` and `create_project` act on the app.
+- `add_time`, `remove_time`, `start_timer` and `stop_timer` act on one project, passed as
+  `target`. Agents get the projects on screen from Nuxt's `list_targets` tool.
+- Durations accept `4h`, `1.5h`, `1h 30m`, `90m`, `45s` or `2:30`. A failed call returns an error
+  result explaining why.
 
-- **WebMCP:** the tools are registered with [WebMCP](https://webmachinelearning.github.io/webmcp/)
-  when the browser supports it (`window.toolManager`, or the earlier `document.modelContext`). In
-  Chrome, enable `chrome://flags/#enable-webmcp-testing`.
-- **Development:** `bun run dev` also exposes `window.tasklancer`, for browser agents and the
-  console:
+The tools are registered in `useProjectAgentTools`, and nothing registers in browsers without
+WebMCP. In Chrome, enable `chrome://flags/#enable-webmcp-testing`. During `bun run dev`, Nuxt
+writes the registered tools to `.nuxt/webmcp/schema.json`, and `window.tasklancer` exposes the
+same operations for the console, addressed by project name or id:
 
-  ```js
-  tasklancer.addTime('Pollution Reporter', '4h')
-  tasklancer.call('add_time', { project: 'Pollution Reporter', duration: '4h' })
-  tasklancer.tools // names, descriptions and input schemas
-  ```
+```js
+tasklancer.addTime('Pollution Reporter', '4h')
+tasklancer.list()
+```

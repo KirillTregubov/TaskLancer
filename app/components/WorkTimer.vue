@@ -22,6 +22,7 @@ const {
   reset,
   adjust,
 } = useProjects()
+useProjectAgentTools()
 
 const totalSeconds = computed(() => Math.floor(elapsedTime.value / 1000))
 const formattedHours = computed(() =>

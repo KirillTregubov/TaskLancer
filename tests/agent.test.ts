@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createAgentTools, registerWebMcpTools, runAgentTool } from '../app/utils/agentTools'
+import { createAgentTools } from '../app/utils/agentTools'
 import { PROJECTS_KEY } from '../app/utils/projects'
 import { createProjectsApi } from '../app/utils/projectsApi'
 
@@ -28,7 +28,7 @@ function setup() {
     storage,
     changes,
     advance: (ms: number) => (clock += ms),
-    tool: (name: string) => createAgentTools(api).find((entry) => entry.name === name)!,
+    tools: createAgentTools(api),
   }
 }
 
@@ -72,25 +72,42 @@ describe('projects api', () => {
 })
 
 describe('agent tools', () => {
-  test('run through the api and return errors instead of throwing', () => {
-    const { tool } = setup()
-    runAgentTool(tool('create_project'), { name: 'Pollution Reporter' })
-    expect(
-      runAgentTool(tool('add_time'), { project: 'Pollution Reporter', duration: '4h' }),
-    ).toMatchObject({ name: 'Pollution Reporter', trackedMs: 4 * HOUR })
-    expect(runAgentTool(tool('list_projects'), {})).toMatchObject({
-      projects: [{ name: 'Pollution Reporter', tracked: '4 hours' }],
+  test('app tools list and create projects', () => {
+    const { tools } = setup()
+    const app = (name: string) => tools.app.find((entry) => entry.name === name)!
+    expect(app('create_project').execute({ name: 'Pollution Reporter' })).toMatchObject({
+      id: 'id-1',
+      name: 'Pollution Reporter',
     })
-    expect(runAgentTool(tool('add_time'), { project: 'Pollution Reporter' })).toEqual({
-      error: 'Could not read "" as a duration. Try "4h", "1h 30m" or "2:30".',
+    expect(app('list_projects').execute({})).toMatchObject({
+      projects: [{ name: 'Pollution Reporter', tracked: '0 seconds' }],
     })
-    expect(runAgentTool(tool('start_timer'), null)).toMatchObject({ error: expect.any(String) })
+    expect(() => app('create_project').execute({ name: 'pollution reporter' })).toThrow(
+      'already exists',
+    )
   })
 
-  test('declare JSON schemas whose required fields exist', () => {
-    const { api } = setup()
-    const tools = createAgentTools(api)
-    expect(tools.map((entry) => entry.name)).toEqual([
+  test('project tools act on the target project and explain bad input', () => {
+    const { api, tools, advance } = setup()
+    const project = (name: string) => tools.project.find((entry) => entry.name === name)!
+    const { id } = api.create('Pollution Reporter')
+    expect(project('add_time').execute({ duration: '4h' }, id)).toMatchObject({
+      trackedMs: 4 * HOUR,
+    })
+    project('start_timer').execute({}, id)
+    advance(HOUR)
+    expect(project('stop_timer').execute({}, id)).toMatchObject({ tracked: '5 hours' })
+    expect(project('remove_time').execute({ duration: '1h' }, id)).toMatchObject({
+      tracked: '4 hours',
+    })
+    // Nuxt turns a thrown error into an `isError` result carrying this message.
+    expect(() => project('add_time').execute({}, id)).toThrow('Could not read "" as a duration')
+  })
+
+  test('fit the WebMCP metadata budgets Nuxt lints against', () => {
+    const { tools } = setup()
+    const all = [...tools.app, ...tools.project]
+    expect(all.map((entry) => entry.name)).toEqual([
       'list_projects',
       'create_project',
       'add_time',
@@ -98,78 +115,23 @@ describe('agent tools', () => {
       'start_timer',
       'stop_timer',
     ])
-    for (const entry of tools) {
-      expect(entry.name).toMatch(/^[A-Za-z0-9_.-]{1,128}$/)
+    for (const entry of all) {
+      expect(entry.name).toMatch(/^[a-z_]{1,30}$/)
+      expect(entry.description.length).toBeLessThanOrEqual(500)
       const { properties = {}, required = [] } = entry.inputSchema as {
-        properties?: object
+        properties?: Record<string, { description?: string }>
         required?: string[]
       }
       for (const field of required) expect(Object.keys(properties)).toContain(field)
+      for (const property of Object.values(properties)) {
+        expect(property.description?.length ?? 0).toBeLessThanOrEqual(150)
+      }
     }
-  })
-})
-
-describe('WebMCP registration', () => {
-  test('uses the spec shape on window.toolManager and unregisters through the signal', async () => {
-    const { api } = setup()
-    const registered: { tool: Record<string, unknown>; signal?: AbortSignal }[] = []
-    const controller = new AbortController()
-    const kind = await registerWebMcpTools(
-      createAgentTools(api),
-      {
-        window: {
-          toolManager: { registerTool: (tool, options) => registered.push({ tool, ...options }) },
-        },
-        document: { modelContext: { registerTool: () => expect.unreachable() } },
-      },
-      controller.signal,
-    )
-    expect(kind).toBe('toolManager')
-    expect(registered).toHaveLength(6)
-    const [first] = registered
-    expect(first?.signal).toBe(controller.signal)
-    expect(first?.tool).toMatchObject({
-      name: 'list_projects',
-      naturalLanguageProperties: {
-        description: expect.any(String),
-        inputSchema: { type: 'object' },
-        outputSchema: { type: 'object' },
-        annotations: { readOnlyHint: true },
-      },
-    })
-    api.create('Pollution Reporter')
-    const execute = first?.tool.execute as (input: object) => Promise<unknown>
-    expect(await execute({})).toMatchObject({ projects: [{ name: 'Pollution Reporter' }] })
-  })
-
-  test('falls back to the flat document.modelContext shape and its unregister handles', async () => {
-    const { api } = setup()
-    const names: string[] = []
-    let unregistered = 0
-    const controller = new AbortController()
-    const kind = await registerWebMcpTools(
-      createAgentTools(api),
-      {
-        document: {
-          modelContext: {
-            registerTool: (tool) => {
-              names.push(String(tool.name))
-              expect(tool).toMatchObject({ description: expect.any(String), inputSchema: {} })
-              return names.length % 2 ? () => unregistered++ : { unregister: () => unregistered++ }
-            },
-          },
-        },
-      },
-      controller.signal,
-    )
-    expect(kind).toBe('modelContext')
-    expect(names).toHaveLength(6)
-    controller.abort()
-    expect(unregistered).toBe(6)
-  })
-
-  test('does nothing without WebMCP', async () => {
-    const { api } = setup()
-    expect(await registerWebMcpTools(createAgentTools(api), {})).toBeNull()
+    // Nuxt adds `target` to project tools; they must not declare their own.
+    for (const entry of tools.project) {
+      expect(Object.keys((entry.inputSchema as { properties: object }).properties)).not.toContain(
+        'target',
+      )
+    }
   })
 })

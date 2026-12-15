@@ -16,6 +16,11 @@ export default defineNuxtConfig({
   typescript: {
     typeCheck: 'build',
   },
+  experimental: {
+    // Offer project tools to browser agents (see useProjectAgentTools). There is one page, so
+    // Nuxt's `navigate` tool has nothing to offer.
+    webmcp: { navigate: false },
+  },
   app: {
     head: {
       link: [
