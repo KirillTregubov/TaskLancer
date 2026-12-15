@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { createAgentTools } from '../app/utils/agentTools'
-import { PROJECTS_KEY } from '../app/utils/projects'
+import { readProjects } from '../app/utils/projects'
 import { createProjectsApi } from '../app/utils/projectsApi'
 
 const HOUR = 3_600_000
@@ -49,7 +49,7 @@ describe('projects api', () => {
     expect(api.stop(' Pollution Reporter ').tracked).toBe('4 hours and 30 minutes')
     api.removeTime('Pollution Reporter', 30 * 60_000)
     expect(api.get('Pollution Reporter').trackedMs).toBe(4 * HOUR)
-    expect(JSON.parse(storage.getItem(PROJECTS_KEY)!).projects).toHaveLength(1)
+    expect(readProjects(storage).projects).toHaveLength(1)
     expect(changes).toEqual([
       'created project "Pollution Reporter"',
       'added 4 hours to Pollution Reporter',

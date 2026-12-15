@@ -59,7 +59,7 @@ const selectRecipient = (event: Event) => {
   billToField.value = value
   if (!value) billToInput.value?.focus()
 }
-const invoiceTemplate = useTemplateRef('invoice-template')
+const invoiceTemplate = useTemplateRef<{ printInvoice: () => Promise<void> }>('invoice-template')
 const printError = ref('')
 const digits = computed(() => currencyDigits(currency.value))
 const amountStep = computed(() => 1 / 10 ** digits.value)
@@ -95,7 +95,7 @@ const summary = computed(() => {
   }
 })
 
-const printInvoice = () => {
+const printInvoice = async () => {
   printError.value = ''
   if (!filteredInvoiceContents.value.length) {
     printError.value = 'Add at least one invoice item before printing.'
@@ -105,7 +105,7 @@ const printInvoice = () => {
     printError.value = summary.value.error
     return
   }
-  invoiceTemplate.value?.printInvoice()
+  await invoiceTemplate.value?.printInvoice()
 }
 </script>
 

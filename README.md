@@ -19,12 +19,13 @@ Open the URL printed by Nuxt. To use a specific port, run `bun run dev --port 30
 bun test
 bun run typecheck
 bunx eslint .
+bunx oxfmt --check .
 bun run build
 ```
 
 Stop the dev server before building: Nuxt's development and production commands share generated files.
 
-`bun run build` runs `nuxt generate`, which prerenders the app to static files. All data lives in
+`bun run build` checks types before running `nuxt generate` to prerender static files. All data lives in
 browser storage, so there is nothing to render on a server, and Vercel serves the site from its CDN
 with no server function. `bun run preview` serves the generated site locally.
 
@@ -32,7 +33,11 @@ Type checking follows [Nuxt's TypeScript guidance](https://nuxt.com/docs/4.x/gui
 `bun run typecheck` runs `nuxt typecheck` with `vue-tsc`. TypeScript is pinned to
 the 6.0 series for compatibility with the compiler API used by the current Vue
 and ESLint tooling. The root `tsconfig.json` references Nuxt's generated app,
-server, shared, and Node configurations.
+server, shared, and Node configurations, plus a separate project for Bun tests.
+
+Run `bun run lint` to apply ESLint fixes, including Nuxt config key ordering.
+Run `bun run format` to format with Oxfmt and sort imports, Tailwind classes,
+and package metadata.
 
 ## Invoices
 

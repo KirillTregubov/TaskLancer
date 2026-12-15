@@ -1,0 +1,9 @@
+{
+  // The tests run under Bun outside Nuxt, so none of Nuxt's generated tsconfigs include them.
+  "extends": "../.nuxt/tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../.nuxt/cache/typecheck/tsconfig.tests.tsbuildinfo",
+    "types": ["bun"]
+  },
+  "include": ["./**/*.ts"]
+}

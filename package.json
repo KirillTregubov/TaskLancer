@@ -1,12 +1,12 @@
 {
-  "name": "nuxt-app",
+  "name": "tasklancer",
   "private": true,
   "repository": {
     "url": "https://github.com/KirillTregubov/TaskLancer"
   },
   "type": "module",
   "scripts": {
-    "build": "nuxt generate",
+    "build": "nuxt typecheck && nuxt generate",
     "dev": "nuxt dev",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
@@ -29,6 +29,7 @@
   "devDependencies": {
     "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "^1.17.0",
+    "@types/bun": "^1.4.5",
     "eslint": "^10.17.0",
     "oxfmt": "^0.83.0",
     "typescript": "~6.0.3",

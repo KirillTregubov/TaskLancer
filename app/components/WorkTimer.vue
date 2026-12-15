@@ -71,13 +71,13 @@ function modifyTimer(sign: 1 | -1) {
     toast.error('Enter a duration like 4h, 1h 30m, 1.5h, 45m or 2:30.')
     return
   }
-  if (adjust(sign * time)) {
+  if (adjust(sign * time) && activeProject.value) {
     customTimeInput.value = ''
     const description = formatDuration(time)
     toast.success(
       sign > 0
-        ? `Added ${description} to ${activeProject.value?.name}.`
-        : `Removed ${description} from ${activeProject.value?.name}.`,
+        ? `Added ${description} to ${activeProject.value.name}.`
+        : `Removed ${description} from ${activeProject.value.name}.`,
     )
   }
 }

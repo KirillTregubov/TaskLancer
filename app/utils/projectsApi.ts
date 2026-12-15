@@ -24,14 +24,14 @@ export type ProjectSummary = {
 }
 
 export type ProjectsApi = {
-  list(): ProjectSummary[]
-  get(project: string): ProjectSummary
-  create(name: string): ProjectSummary
-  select(project: string): ProjectSummary
-  addTime(project: string, duration: string | number): ProjectSummary
-  removeTime(project: string, duration: string | number): ProjectSummary
-  start(project: string): ProjectSummary
-  stop(project: string): ProjectSummary
+  list: () => ProjectSummary[]
+  get: (project: string) => ProjectSummary
+  create: (name: string) => ProjectSummary
+  select: (project: string) => ProjectSummary
+  addTime: (project: string, duration: string | number) => ProjectSummary
+  removeTime: (project: string, duration: string | number) => ProjectSummary
+  start: (project: string) => ProjectSummary
+  stop: (project: string) => ProjectSummary
 }
 
 export type ProjectsApiOptions = {

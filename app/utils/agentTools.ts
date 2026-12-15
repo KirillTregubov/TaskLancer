@@ -18,7 +18,7 @@ export type AppTool = AgentToolSpec & { execute(input: Record<string, unknown>):
  * from the shared `list_targets` tool, so it can only name projects that exist.
  */
 export type ProjectTool = AgentToolSpec & {
-  execute(input: Record<string, unknown>, projectId: string): unknown
+  execute: (input: Record<string, unknown>, projectId: string) => unknown
 }
 
 const durationInput = {

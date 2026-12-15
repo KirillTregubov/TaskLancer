@@ -26,7 +26,7 @@ export function toMinorUnits(value: string | number, digits: number): number {
     throw new Error(`This currency supports ${digits} decimal places.`)
   }
   const units = Number(
-    `${match[1]}${match[2] || '0'}${fraction.slice(0, digits).padEnd(digits, '0')}`,
+    `${match[1] ?? ''}${match[2] || '0'}${fraction.slice(0, digits).padEnd(digits, '0')}`,
   )
   if (!Number.isSafeInteger(units)) {
     throw new Error('The amount is too large.')

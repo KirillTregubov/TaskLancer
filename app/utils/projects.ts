@@ -211,5 +211,5 @@ export function formatDuration(ms: number): string {
   if (parts.length === 0) return '0 seconds'
   return parts.length < 3
     ? parts.join(' and ')
-    : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+    : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)!}`
 }

@@ -86,7 +86,9 @@ export function useProjects() {
     tickTimer = setTimeout(tick, 1000 - (elapsedOf(project, now.value) % 1000))
   }
   watch(activeProject, tick)
-  onScopeDispose(() => clearTimeout(tickTimer))
+  onScopeDispose(() => {
+    clearTimeout(tickTimer)
+  })
 
   onMounted(() => {
     load()
