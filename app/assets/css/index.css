@@ -1,5 +1,18 @@
 @import 'tailwindcss';
 
+/*
+ * Inter, self-hosted from the inter-ui package: the same file rsms.me serves. Google Fonts, Bunny
+ * and Fontsource serve a reduced Inter without `ss01`, which the timer uses. There's one face
+ * because the Latin subset doesn't cover the footer's heart, so every page needs the full font.
+ */
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('inter-ui/variable/InterVariable.woff2') format('woff2');
+}
+
 @layer base {
   img {
     @apply inline-block;

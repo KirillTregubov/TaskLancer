@@ -22,14 +22,6 @@ export default defineNuxtConfig({
     // Nuxt's `navigate` tool has nothing to offer.
     webmcp: { navigate: false },
   },
-  app: {
-    head: {
-      link: [
-        { rel: 'preconnect', href: 'https://rsms.me' },
-        { rel: 'stylesheet', href: 'https://rsms.me/inter/inter.css' },
-      ],
-    },
-  },
   vite: {
     plugins: [tailwindcss()],
   },

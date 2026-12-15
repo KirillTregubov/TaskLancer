@@ -30,21 +30,13 @@ const runtimeConfig = useRuntimeConfig()
 
 <style>
 :root {
-  font-family: Inter, sans-serif;
+  font-family: InterVariable, sans-serif;
   font-feature-settings:
     'liga' 1,
     'calt' 1; /* fix for Chrome */
 }
 .font-mono {
-  font-family: Inter;
+  font-family: InterVariable, sans-serif;
   font-feature-settings: 'tnum', 'ss01';
-}
-@supports (font-variation-settings: normal) {
-  :root {
-    font-family: InterVariable, sans-serif;
-  }
-  .font-mono {
-    font-family: InterVariable;
-  }
 }
 </style>
