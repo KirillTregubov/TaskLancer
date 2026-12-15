@@ -13,8 +13,12 @@ import {
   writeProjects,
 } from '~/utils/projects'
 
+/** Project state shared by the UI, the agent tools and `window.tasklancer`. */
+export const useProjectsState = () =>
+  useState<ProjectsState>('projects', () => ({ activeProjectId: null, projects: [] }))
+
 export function useProjects() {
-  const state = ref<ProjectsState>({ activeProjectId: null, projects: [] })
+  const state = useProjectsState()
   const ready = ref(false)
   const now = ref(Date.now())
 
