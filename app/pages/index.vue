@@ -11,7 +11,7 @@ useSeoMeta({
     <section>
       <div class="mb-3">
         <h2>Time Worked</h2>
-        <p class="text-stone-600">Track your hours worked.</p>
+        <p class="text-stone-600">Track hours for each project.</p>
       </div>
       <WorkTimer />
     </section>
