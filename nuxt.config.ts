@@ -14,7 +14,8 @@ export default defineNuxtConfig({
     },
   },
   typescript: {
-    typeCheck: 'build',
+    // Type errors show in the dev overlay, and still fail the production build.
+    typeCheck: true,
   },
   experimental: {
     // Offer project tools to browser agents (see useProjectAgentTools). There is one page, so
