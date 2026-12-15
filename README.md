@@ -24,6 +24,10 @@ bun run build
 
 Stop the dev server before building: Nuxt's development and production commands share generated files.
 
+`bun run build` runs `nuxt generate`, which prerenders the app to static files. All data lives in
+browser storage, so there is nothing to render on a server, and Vercel serves the site from its CDN
+with no server function. `bun run preview` serves the generated site locally.
+
 Type checking follows [Nuxt's TypeScript guidance](https://nuxt.com/docs/4.x/guide/concepts/typescript):
 `bun run typecheck` runs `nuxt typecheck` with `vue-tsc`. TypeScript is pinned to
 the 6.0 series for compatibility with the compiler API used by the current Vue
