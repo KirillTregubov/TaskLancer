@@ -4,7 +4,7 @@ Track work time and generate printable invoices with currency-aware totals and p
 
 ## Development
 
-Use Node.js 26.x and Bun:
+Use Node.js 24 or newer (Vercel builds with 24.x) and Bun:
 
 ```sh
 bun install --frozen-lockfile

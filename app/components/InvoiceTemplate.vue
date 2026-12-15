@@ -133,23 +133,17 @@ defineExpose({ printInvoice })
             <tr>
               <td rowspan="4" class="invoice-thanks">Thank you for your business!</td>
               <td colspan="2" class="invoice-total">
-                <div>
-                  <span>Subtotal</span><span>{{ money(totals.total) }}</span>
-                </div>
+                <div><span>Subtotal</span><span>{{ money(totals.total) }}</span></div>
               </td>
             </tr>
             <tr>
               <td colspan="2" class="invoice-total invoice-grand-total">
-                <div>
-                  <span>Total</span><span>{{ money(totals.total) }}</span>
-                </div>
+                <div><span>Total</span><span>{{ money(totals.total) }}</span></div>
               </td>
             </tr>
             <tr>
               <td colspan="2" class="invoice-total">
-                <div>
-                  <span>Amount Paid</span><span>{{ money(totals.amountPaid) }}</span>
-                </div>
+                <div><span>Amount Paid</span><span>{{ money(totals.amountPaid) }}</span></div>
               </td>
             </tr>
             <tr>
