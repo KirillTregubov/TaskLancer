@@ -75,12 +75,23 @@ export function useProjects() {
   const adjust = (delta: number) =>
     commit((current, at) => adjustProject(current, requireActive(), delta, at))
 
-  const ticker = useIntervalFn(() => (now.value = Date.now()), 1000, { immediate: false })
+  // Wake exactly when the shown second rolls over. A free-running 1s interval lags the real
+  // time by up to a second, so stopping would jump the clock forward to the saved value.
+  let tickTimer: ReturnType<typeof setTimeout> | undefined
+  function tick() {
+    clearTimeout(tickTimer)
+    now.value = Date.now()
+    const project = activeProject.value
+    if (project?.startDate == null) return
+    tickTimer = setTimeout(tick, 1000 - (elapsedOf(project, now.value) % 1000))
+  }
+  watch(activeProject, tick)
+  onScopeDispose(() => clearTimeout(tickTimer))
 
   onMounted(() => {
     load()
     ready.value = true
-    ticker.resume()
+    tick()
   })
 
   // Keep other tabs in sync. Without a target, this is a no-op during SSR.
